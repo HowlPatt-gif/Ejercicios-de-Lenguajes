@@ -1,0 +1,23 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+{# Formulario genérico: recorre los campos del FlaskForm y los pinta con la macro "campo" #}
+
+{% block titulo %}Admin · {{ titulo }}{% endblock %}
+{% block cabecera %}{{ titulo }}{% endblock %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="ow-panel">
+            <form method="post" novalidate {% if multipart %}enctype="multipart/form-data"{% endif %}>
+                {{ form.hidden_tag() }}
+                {% for field in form if field.type not in ['CSRFTokenField', 'HiddenField', 'SubmitField'] %}
+                    {{ m.campo(field) }}
+                {% endfor %}
+                {{ form.submit(class='btn btn-ow') }}
+                <a class="btn btn-secondary" href="{{ volver }}">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

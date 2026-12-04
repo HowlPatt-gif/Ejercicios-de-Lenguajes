@@ -1,16 +1,40 @@
-{% block titulo %}
-Formulario
-{% endblock %}
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
 
-{% block cabecera %}
-Formulario de Registro
-ndblock
-
-ck cabecera
+{% block titulo %}Registro{% endblock %}
+{% block cabecera %}Formulario de registro{% endblock %}
 
 {% block main %}
-    <section> 
-        Formulario de Registro
-        <div> 
-            <form action="/formulario" method="POST">
-                <label for=""
+<div class="row g-4">
+    <section class="col-lg-7">
+        <div class="ow-panel">
+            <form action="{{ url_for('auth.registro') }}" method="POST" novalidate>
+                {{ form.hidden_tag() }}
+                {{ m.campo(form.rBattletag) }}
+                <div class="row">
+                    <div class="col-md-6">{{ m.campo(form.rNombre) }}</div>
+                    <div class="col-md-6">{{ m.campo(form.rApellidos) }}</div>
+                </div>
+                {{ m.campo(form.rCorreo) }}
+                <div class="row">
+                    <div class="col-md-6">{{ m.campo(form.rPass) }}</div>
+                    <div class="col-md-6">{{ m.campo(form.rConfirm) }}</div>
+                </div>
+                {{ m.campo(form.rTYC) }}
+                {{ form.rSubmit(id="rsubmit", class="btn btn-ow", disabled=not form.rTYC.data) }}
+                <a href="{{ url_for('publico.index') }}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </section>
+    <section class="col-lg-5">
+        <div class="ow-panel">
+            <h2 class="h5">Dudas</h2>
+            <ul class="mb-0">
+                <li>Tu Battletag tiene el formato <code>Nombre#1234</code>.</li>
+                <li>La contraseña debe tener al menos 8 caracteres y se guarda cifrada (hash).</li>
+                <li>Las cuentas nuevas tienen permisos de consulta; solo los administradores editan contenido.</li>
+            </ul>
+        </div>
+    </section>
+</div>
+{% endblock %}

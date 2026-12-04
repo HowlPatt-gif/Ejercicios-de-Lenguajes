@@ -1,0 +1,110 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+
+{% block titulo %}{{ heroe.nombre }}{% endblock %}
+
+{% block main %}
+<p><a href="{{ url_for('publico.heroes') }}">← Todos los héroes</a></p>
+
+<section class="ow-heroe-cabecera">
+    {{ m.imagen('heroes', heroe.imagen, heroe.nombre, 'ow-heroe-retrato') }}
+    <div>
+        <h1>{{ heroe.nombre }}</h1>
+        <p>{{ m.badge_clase(heroe.clase) }} {% if heroe.subrol %}<span class="badge text-bg-dark">{{ heroe.subrol }}</span>{% endif %}
+           <span class="text-secondary ms-2">{{ heroe.temporada_lanzamiento }}</span></p>
+        <p>{{ heroe.descripcion | nl2br }}</p>
+        {% if es_admin %}
+            <a class="btn btn-sm btn-warning" href="{{ url_for('admin.heroe_editar', id=heroe.id_heroe) }}"><i class="fa-solid fa-pen"></i> Editar héroe</a>
+            <a class="btn btn-sm btn-outline-warning" href="{{ url_for('admin.habilidades', id=heroe.id_heroe) }}"><i class="fa-solid fa-wand-sparkles"></i> Editar habilidades</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="row g-3 my-3">
+    {% set dificultades = {1: 'Fácil', 2: 'Media', 3: 'Difícil'} %}
+    {% for etiqueta, valor in [('Vida', heroe.vida), ('Armadura', heroe.armadura), ('Escudo', heroe.escudo)] %}
+        <div class="col-6 col-md-3">
+            <div class="ow-stat">
+                <span>{{ etiqueta }}</span>
+                <strong>{{ valor if valor is not none else 'Pendiente' }}</strong>
+            </div>
+        </div>
+    {% endfor %}
+    <div class="col-6 col-md-3">
+        <div class="ow-stat"><span>Dificultad</span><strong>{{ dificultades[heroe.dificultad] }}</strong></div>
+    </div>
+    {% if not heroe.stats_verificadas %}
+        <p class="text-secondary small mb-0"><i class="fa-solid fa-circle-info"></i> Las estadísticas de este héroe todavía se están capturando.
+            {% if es_admin %}<a href="{{ url_for('admin.estadisticas') }}">Llenarlas ahora</a>{% endif %}</p>
+    {% endif %}
+</section>
+
+<section class="ow-panel mb-4">
+    <h2 class="h4">Habilidades</h2>
+    {% if habilidades %}
+        <div class="table-responsive">
+            <table class="table ow-tabla align-middle">
+                <thead><tr><th>Habilidad</th><th>Tipo</th><th>Daño</th><th>Sanación</th><th>Cooldown</th></tr></thead>
+                <tbody>
+                {% for hab in habilidades %}
+                    <tr class="{{ 'ow-fila-definitiva' if hab.tipo == 'Definitiva' }}">
+                        <td>
+                            <strong>{{ hab.nombre }}</strong>
+                            {% if hab.descripcion %}<div class="small">{{ hab.descripcion }}</div>{% endif %}
+                            {% if hab.consejo %}<div class="small ow-consejo"><i class="fa-solid fa-lightbulb"></i> {{ hab.consejo }}</div>{% endif %}
+                        </td>
+                        <td>{{ hab.tipo }}</td>
+                        <td>{{ hab.danio or '—' }}</td>
+                        <td>{{ hab.sanacion or '—' }}</td>
+                        <td>{{ hab.enfriamiento or '—' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="mb-0">Aún no se han cargado las habilidades de este héroe.</p>
+    {% endif %}
+</section>
+
+<div class="row g-4">
+    <section class="col-lg-6">
+        <div class="ow-panel h-100">
+            <h2 class="h4">Mejores composiciones</h2>
+            <ul class="mb-0">
+            {% for c in composiciones %}
+                <li><a href="{{ url_for('publico.composiciones') }}#comp-{{ c.id_composicion }}">{{ c.nombre }}</a> ({{ c.arquetipo }})</li>
+            {% else %}
+                <li>Sin composiciones registradas.</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </section>
+    <section class="col-lg-6">
+        <div class="ow-panel h-100">
+            <h2 class="h4">Mejores mapas</h2>
+            {% for mp in mapas %}
+                <div class="mb-2">
+                    <a href="{{ url_for('publico.mapa_detalle', id_mapa=mp.id_mapa) }}"><strong>{{ mp.nombre }}</strong></a>
+                    {{ m.estrellas(mp.efectividad) }}
+                    <div class="small">{{ mp.zona }} — {{ mp.explicacion }}</div>
+                </div>
+            {% else %}
+                <p class="mb-0">Sin mapas registrados.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+{% if cambios %}
+<section class="ow-panel mt-4">
+    <h2 class="h4">Historial de balance</h2>
+    <ul class="list-unstyled mb-0">
+        {% for c in cambios %}
+            <li class="mb-1">{{ m.badge_cambio(c.tipo) }} <strong>{{ c.habilidad or 'General' }}</strong>: {{ c.detalle }}
+                <span class="text-secondary small">({{ c.titulo }})</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

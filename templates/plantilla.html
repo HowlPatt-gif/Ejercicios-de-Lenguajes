@@ -1,3 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overwatch Protocol | {% block titulo %}{% endblock %}</title>
 
-//bootstrap permanente
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- Bootstrap 5.3.8 + FontAwesome + tipografías del branding -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://kit.fontawesome.com/63cb619661.js" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="ow-header">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand ow-logo" href="{{ url_for('publico.index') }}">
+                    <i class="fa-solid fa-shield-halved"></i> OVERWATCH <span>PROTOCOL</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto">
+                        {% if session.get('idUser') %}
+                            {% for texto, endpoint, icono in categorias_menu %}
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.endpoint and request.endpoint.startswith(endpoint) %}active{% endif %}"
+                                       href="{{ url_for(endpoint) }}"><i class="fa-solid {{ icono }}"></i> {{ texto }}</a>
+                                </li>
+                            {% endfor %}
+                        {% endif %}
+                    </ul>
+                    <ul class="navbar-nav">
+                        {% if session.get('idUser') %}
+                            {% if es_admin %}
+                                <li class="nav-item">
+                                    <a class="nav-link ow-admin-link" href="{{ url_for('admin.panel') }}"><i class="fa-solid fa-screwdriver-wrench"></i> Admin</a>
+                                </li>
+                            {% endif %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('auth.perfil') }}"><i class="fa-solid fa-user"></i> {{ session.get('battletag') }}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Salir</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar sesión</a></li>
+                            <li class="nav-item"><a class="btn btn-ow ms-lg-2" href="{{ url_for('auth.registro') }}">Crear cuenta</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        {% if self.cabecera() | trim %}
+        <div class="ow-cabecera">
+            <div class="container">
+                <h1>{% block cabecera %}{% endblock %}</h1>
+                {% block subcabecera %}{% endblock %}
+            </div>
+        </div>
+        {% endif %}
+    </header>
+
+    <main class="container my-4">
+        <!-- Retroalimentación de acciones (éxito / error) -->
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="alert alert-{{ categoria if categoria != 'message' else 'info' }} alert-dismissible fade show" role="alert">
+                    {{ mensaje }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block main %}
+        {% endblock %}
+    </main>
+
+    <footer class="ow-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <p class="mb-0">Overwatch Protocol · Proyecto final de Lenguajes de Programación · Temporada {{ temporada_actual }}</p>
+            <p class="mb-0">
+                <a href="{{ url_for('publico.acercade') }}">Acerca de</a> ·
+                <a href="{{ url_for('publico.contacto') }}">Contacto</a>
+            </p>
+        </div>
+        <div class="container"><small>Sitio de fans sin fines de lucro. Overwatch es marca de Blizzard Entertainment.</small></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

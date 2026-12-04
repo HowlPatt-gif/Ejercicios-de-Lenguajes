@@ -1,0 +1,45 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+
+{% block titulo %}Héroes{% endblock %}
+{% block cabecera %}Héroes{% endblock %}
+{% block subcabecera %}<p class="mb-0">Estadísticas, habilidades, mejores composiciones y mapas para cada héroe.</p>{% endblock %}
+
+{% block main %}
+<form class="ow-filtros row g-2 mb-4" method="get" action="{{ url_for('publico.heroes') }}">
+    <div class="col-md-6">
+        <input type="search" class="form-control" name="q" value="{{ busqueda }}" placeholder="Buscar héroe..." maxlength="40">
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="clase">
+            <option value="">Todos los roles</option>
+            {% for c in ['Tanque', 'Daño', 'Apoyo'] %}
+                <option value="{{ c }}" {% if c == clase %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-ow" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Filtrar</button>
+    </div>
+</form>
+
+{% if es_admin %}
+    <p><a class="btn btn-sm btn-warning" href="{{ url_for('admin.heroe_nuevo') }}"><i class="fa-solid fa-plus"></i> Agregar héroe</a></p>
+{% endif %}
+
+<p class="text-secondary">{{ heroes | length }} héroe(s)</p>
+<div class="ow-grid-heroes">
+    {% for h in heroes %}
+        <a class="ow-card-heroe" href="{{ url_for('publico.heroe_detalle', slug=h.slug) }}">
+            {{ m.imagen('heroes', h.imagen, h.nombre) }}
+            <div class="ow-card-heroe-info">
+                <h2>{{ h.nombre }}</h2>
+                {{ m.badge_clase(h.clase) }}
+                {% if h.subrol %}<small>{{ h.subrol }}</small>{% endif %}
+            </div>
+        </a>
+    {% else %}
+        <p>No se encontraron héroes con esos filtros.</p>
+    {% endfor %}
+</div>
+{% endblock %}

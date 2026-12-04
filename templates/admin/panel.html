@@ -1,0 +1,43 @@
+{% extends 'plantilla.html' %}
+
+{% block titulo %}Panel de administración{% endblock %}
+{% block cabecera %}Panel de administración{% endblock %}
+{% block subcabecera %}<p class="mb-0">Solo visible para el rol <strong>admin</strong>.</p>{% endblock %}
+
+{% block main %}
+{% set secciones = [
+    ('Héroes', 'admin.heroes', 'fa-user-ninja', conteos.heroes),
+    ('Estadísticas', 'admin.estadisticas', 'fa-chart-simple', conteos.stats_pendientes ~ ' pendiente(s)'),
+    ('Habilidades', 'admin.heroes', 'fa-wand-sparkles', conteos.habilidades),
+    ('Arquetipos', 'admin.arquetipos', 'fa-chess', 3),
+    ('Composiciones', 'admin.composiciones', 'fa-people-group', conteos.composiciones),
+    ('Mapas', 'admin.mapas', 'fa-map', conteos.mapas),
+    ('Posicionamientos', 'admin.mapas', 'fa-location-crosshairs', conteos.posicionamientos),
+    ('Parches', 'admin.parches', 'fa-scale-balanced', conteos.parches),
+    ('Novedades', 'admin.novedades', 'fa-bolt', conteos.novedades),
+    ('Guías', 'admin.guias', 'fa-book', conteos.guias),
+    ('Usuarios', 'admin.usuarios', 'fa-users', conteos.usuarios),
+] %}
+<div class="row g-3 mb-4">
+    {% for texto, endpoint, icono, total in secciones %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a class="ow-tarjeta-menu" href="{{ url_for(endpoint) }}">
+                <i class="fa-solid {{ icono }}"></i>
+                <span>{{ texto }}</span>
+                <small>{{ total if total is string else (total ~ ' registro(s)') }}</small>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+{% if pendientes %}
+<section class="ow-panel">
+    <h2 class="h5"><i class="fa-solid fa-triangle-exclamation text-warning"></i> Héroes sin habilidades capturadas ({{ pendientes | length }})</h2>
+    <p class="d-flex flex-wrap gap-2 mb-0">
+        {% for h in pendientes %}
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('admin.habilidades', id=h.id_heroe) }}">{{ h.nombre }}</a>
+        {% endfor %}
+    </p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+
+{% block titulo %}Admin · Estadísticas{% endblock %}
+{% block cabecera %}Estadísticas de héroes{% endblock %}
+{% block subcabecera %}<p class="mb-0">Ve llenando los datos conforme los consigas. Lo que dejes vacío se queda como <strong>pendiente</strong>.</p>{% endblock %}
+
+{% block main %}
+{% set porcentaje = (progreso.completas / progreso.total * 100) | round | int if progreso.total else 0 %}
+<section class="ow-panel mb-3">
+    <div class="d-flex justify-content-between mb-1">
+        <strong>Avance</strong>
+        <span>{{ progreso.completas }} de {{ progreso.total }} héroes completos ({{ porcentaje }}%)</span>
+    </div>
+    <div class="progress" role="progressbar" aria-valuenow="{{ porcentaje }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar ow-progreso" style="width: {{ porcentaje }}%"></div>
+    </div>
+</section>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-light btn-sm" href="{{ url_for('admin.panel') }}"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+    {% for clave, texto in [('pendientes', 'Pendientes'), ('completas', 'Completas'), ('todas', 'Todas')] %}
+        <a class="btn btn-sm {{ 'btn-ow' if ver == clave else 'btn-outline-light' }}" href="{{ url_for('admin.estadisticas', ver=clave) }}">{{ texto }}</a>
+    {% endfor %}
+    <input type="search" class="form-control form-control-sm ow-buscador" placeholder="Buscar héroe..." data-tabla="tablaStats">
+</div>
+
+{% if heroes %}
+<form method="post" action="{{ url_for('admin.estadisticas', ver=ver) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="table-responsive ow-panel p-0">
+        <table class="table ow-tabla align-middle mb-0" id="tablaStats">
+            <thead>
+                <tr>
+                    <th>Héroe</th><th>Vida</th><th>Armadura</th><th>Escudo</th>
+                    <th class="text-center">Completas</th><th>Habilidades</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for h in heroes %}
+                {% set p = 'h' ~ h.id_heroe ~ '_' %}
+                <tr>
+                    <td><strong>{{ h.nombre }}</strong> {{ m.badge_clase(h.clase) }}</td>
+                    {% for campo in ['vida', 'armadura', 'escudo'] %}
+                        {% set valor = enviado.get(p ~ campo) if enviado else h[campo] %}
+                        <td>
+                            <input type="number" class="form-control form-control-sm ow-input-stat" min="0" max="2000" step="1"
+                                   name="{{ p ~ campo }}" value="{{ valor if valor is not none else '' }}" placeholder="Pendiente"
+                                   aria-label="{{ campo }} de {{ h.nombre }}">
+                        </td>
+                    {% endfor %}
+                    {% set marcada = (enviado.get(p ~ 'completa') if enviado else h.stats_verificadas) %}
+                    <td class="text-center">
+                        <input type="checkbox" class="form-check-input" name="{{ p ~ 'completa' }}" value="1"
+                               {% if marcada %}checked{% endif %} aria-label="Estadísticas completas de {{ h.nombre }}">
+                    </td>
+                    <td>
+                        <a class="btn btn-sm btn-info" href="{{ url_for('admin.habilidades', id=h.id_heroe) }}">
+                            <i class="fa-solid fa-wand-sparkles"></i> {{ h.habilidades }}
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="ow-barra-guardar">
+        <span class="small text-secondary">Daño, sanación y cooldown de cada habilidad se editan con el botón <i class="fa-solid fa-wand-sparkles"></i>.</span>
+        <button class="btn btn-ow" type="submit"><i class="fa-solid fa-floppy-disk"></i> Guardar cambios</button>
+    </div>
+</form>
+{% else %}
+    <p class="ow-panel">{{ '¡Ya no hay héroes pendientes!' if ver == 'pendientes' else 'No hay héroes en esta vista.' }}</p>
+{% endif %}
+{% endblock %}

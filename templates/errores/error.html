@@ -1,0 +1,11 @@
+{% extends 'plantilla.html' %}
+
+{% block titulo %}Error {{ codigo }}{% endblock %}
+
+{% block main %}
+<section class="ow-panel text-center py-5">
+    <p class="ow-error-codigo">{{ codigo }}</p>
+    <h1 class="h3">{{ mensaje }}</h1>
+    <a class="btn btn-ow mt-3" href="{{ url_for('publico.index') }}">Volver al inicio</a>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{# Macros reutilizables (se importan con {% import '_macros.html' as m %}) #}
+
+{# Imagen con respaldo: si el archivo no existe se muestra el placeholder #}
+{% macro imagen(carpeta, archivo, alt, clase='') -%}
+    {%- set respaldo = url_for('static', filename='img/placeholder.svg') -%}
+    <img class="{{ clase }}" alt="{{ alt }}" loading="lazy"
+         src="{{ url_for('static', filename='img/' ~ carpeta ~ '/' ~ archivo) if archivo else respaldo }}"
+         onerror="this.onerror=null;this.src='{{ respaldo }}';">
+{%- endmacro %}
+
+{% macro badge_clase(clase) -%}
+    {%- set colores = {'Tanque': 'tanque', 'Daño': 'danio', 'Apoyo': 'apoyo'} -%}
+    <span class="badge ow-badge-{{ colores.get(clase, 'secondary') }}">{{ clase }}</span>
+{%- endmacro %}
+
+{% macro badge_cambio(tipo) -%}
+    {%- set colores = {'Buff': 'success', 'Nerf': 'danger', 'Ajuste': 'secondary', 'Rework': 'warning'} -%}
+    <span class="badge text-bg-{{ colores.get(tipo, 'secondary') }}">{{ tipo }}</span>
+{%- endmacro %}
+
+{% macro estrellas(n) -%}
+    <span class="ow-estrellas" title="{{ n }} de 5">
+    {%- for i in range(1, 6) -%}
+        <i class="fa-{{ 'solid' if i <= n else 'regular' }} fa-star"></i>
+    {%- endfor -%}
+    </span>
+{%- endmacro %}
+
+{# Campo de formulario con estilos de Bootstrap y validación visual #}
+{% macro campo(field) -%}
+    {%- set invalido = ' is-invalid' if field.errors else '' -%}
+    {% if field.type == 'BooleanField' %}
+        <div class="form-check mb-3">
+            {{ field(class='form-check-input' ~ invalido) }}
+            {{ field.label(class='form-check-label') }}
+            {% for e in field.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+    {% else %}
+        <div class="mb-3">
+            {{ field.label(class='form-label') }}
+            {% if field.type in ['SelectField', 'SelectMultipleField'] %}
+                {{ field(class='form-select' ~ invalido, size=(10 if field.type == 'SelectMultipleField' else false)) }}
+            {% elif field.type == 'TextAreaField' %}
+                {{ field(class='form-control' ~ invalido, rows=5) }}
+            {% elif field.type == 'FileField' %}
+                {{ field(class='form-control' ~ invalido, accept='.jpg,.jpeg,.png,.webp') }}
+                <div class="form-text">Opcional. JPG, PNG o WEBP de máximo 2 MB.</div>
+            {% else %}
+                {{ field(class='form-control' ~ invalido) }}
+            {% endif %}
+            {% for e in field.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+    {% endif %}
+{%- endmacro %}

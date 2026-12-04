@@ -1,2 +1,23 @@
 {% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
 
+{% block titulo %}Login{% endblock %}
+{% block cabecera %}Iniciar sesión{% endblock %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="ow-panel">
+            <form action="{{ url_for('auth.login', next=request.args.get('next')) }}" method="post" novalidate>
+                {{ form.hidden_tag() }}
+                {{ m.campo(form.lUser) }}
+                {{ m.campo(form.lPass) }}
+                {{ form.lSubmit(class='btn btn-ow w-100') }}
+            </form>
+            <p class="mt-3 mb-0 text-center">
+                ¿No tienes una cuenta? <a href="{{ url_for('auth.registro') }}">Regístrate</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

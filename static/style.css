@@ -1,14 +1,342 @@
-*{
-    box-sizing: border box;
+/* =====================================================================
+   OVERWATCH PROTOCOL - Estilos personalizados (complementan Bootstrap 5)
+   Paleta:  naranja #F99E1A · azul #218FFE · noche #0F1923 · panel #1B2838
+   Tipografías: Rajdhani (títulos) · Inter (texto)
+   ===================================================================== */
+:root {
+    --ow-naranja: #F99E1A;
+    --ow-naranja-osc: #D9820A;
+    --ow-azul: #218FFE;
+    --ow-noche: #0F1923;
+    --ow-panel: #1B2838;
+    --ow-borde: #2C3E55;
+    --ow-texto: #E8EDF2;
+    --ow-tenue: #9FB0C3;
+    --ow-tanque: #3D8BFF;
+    --ow-danio: #FF4D5E;
+    --ow-apoyo: #3ECF8E;
+}
+
+* {
+    box-sizing: border-box;   /* antes decía "border box" y no se aplicaba */
 }
 
 body {
-    background-color:#1fa1dd
-
+    background-color: var(--ow-noche);
+    color: var(--ow-texto);   /* antes: color(white); que no es CSS válido */
+    font-family: "Inter", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
-@media only screen and (max-width:600px) {
-    body{
-        display: flex;
-        flex -direction: column;
-    }
+
+main { flex: 1; }
+
+h1, h2, h3, .ow-logo, .ow-titulo-seccion {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: inherit;
+}
+
+h4, h5, .h1, .h2, .h3, .h4, .h5, .modal-title { color: inherit; }
+
+a { color: var(--ow-naranja); }
+a:hover { color: #ffc266; }
+.text-secondary { color: var(--ow-tenue) !important; }
+
+/* ------------------------- Encabezado y menú ------------------------- */
+.ow-header {
+    background: linear-gradient(180deg, #0B131B 0%, var(--ow-panel) 100%);
+    border-bottom: 3px solid var(--ow-naranja);
+}
+
+.ow-logo { font-size: 1.5rem; color: #fff !important; }
+.ow-logo span { color: var(--ow-naranja); }
+.ow-logo i { color: var(--ow-naranja); }
+
+/* Diseño del menu */
+.navbar-nav .nav-link {
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: .9rem;
+    white-space: nowrap;
+    border-radius: 6px;
+    transition: background-color .2s, color .2s;
+}
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    background-color: var(--ow-naranja);
+    color: var(--ow-noche) !important;
+}
+.ow-admin-link { color: var(--ow-naranja) !important; }
+
+.ow-cabecera { padding: 1.5rem 0; }
+.ow-cabecera h1 { margin: 0; font-size: 2.2rem; }
+
+/* ------------------------- Botones y componentes ------------------------- */
+.btn-ow {
+    background-color: var(--ow-naranja);
+    border-color: var(--ow-naranja);
+    color: var(--ow-noche);
+    font-weight: 600;
+}
+.btn-ow:hover, .btn-ow:focus {
+    background-color: var(--ow-naranja-osc);
+    border-color: var(--ow-naranja-osc);
+    color: #fff;
+}
+
+.ow-panel {
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-borde);
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+.ow-destacado { border-left: 4px solid var(--ow-naranja); }
+
+.ow-titulo-seccion {
+    border-left: 5px solid var(--ow-naranja);
+    padding-left: .6rem;
+    margin-bottom: 1rem;
+}
+
+.ow-badge-tanque { background-color: var(--ow-tanque); }
+.ow-badge-danio  { background-color: var(--ow-danio); }
+.ow-badge-apoyo  { background-color: var(--ow-apoyo); color: var(--ow-noche); }
+
+.ow-estrellas { color: var(--ow-naranja); font-size: .8rem; }
+.ow-consejo { color: #ffd28a; }
+
+/* Tablas oscuras */
+.ow-tabla {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ow-texto);
+    --bs-table-hover-bg: rgba(249, 158, 26, .08);
+    --bs-table-hover-color: var(--ow-texto);
+    --bs-table-border-color: var(--ow-borde);
+}
+.ow-tabla th { color: var(--ow-naranja); }
+.ow-fila-definitiva { background-color: rgba(249, 158, 26, .07); }
+
+/* Formularios */
+.form-control, .form-select {
+    background-color: #0F1923;
+    color: var(--ow-texto);
+    border-color: var(--ow-borde);
+}
+.form-control:focus, .form-select:focus {
+    background-color: #0F1923;
+    color: var(--ow-texto);
+    border-color: var(--ow-naranja);
+    box-shadow: 0 0 0 .2rem rgba(249, 158, 26, .25);
+}
+.form-control::placeholder { color: #6c7f94; }
+.form-text { color: var(--ow-tenue); }
+.ow-buscador { max-width: 260px; }
+
+/* Acordeón y modal en modo oscuro */
+.accordion-item, .accordion-button, .ow-modal {
+    background-color: var(--ow-panel);
+    color: var(--ow-texto);
+    border-color: var(--ow-borde);
+}
+.accordion-button:not(.collapsed) { background-color: #233449; color: var(--ow-naranja); }
+.accordion-button::after { filter: invert(1); }
+
+/* ------------------------- Portada ------------------------- */
+.ow-hero-banner {
+    border-radius: 14px;
+    padding: 3rem 2rem;
+    background:
+        linear-gradient(110deg, rgba(15, 25, 35, .95) 40%, rgba(15, 25, 35, .4)),
+        url("img/portada.webp") center / cover no-repeat,
+        var(--ow-panel);
+}
+.ow-hero-banner h1 { font-size: 2.6rem; max-width: 640px; }
+.ow-hero-banner .lead { max-width: 640px; }
+.ow-kicker { color: var(--ow-naranja); text-transform: uppercase; font-weight: 600; margin-bottom: .3rem; }
+
+.ow-tarjeta-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    padding: 1.4rem 1rem;
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-borde);
+    border-radius: 10px;
+    color: var(--ow-texto);
+    text-decoration: none;
+    text-align: center;
+    font-weight: 600;
+    transition: transform .2s, border-color .2s;
+}
+.ow-tarjeta-menu i { font-size: 1.8rem; color: var(--ow-naranja); }
+.ow-tarjeta-menu small { color: var(--ow-tenue); font-weight: 400; }
+.ow-tarjeta-menu:hover { transform: translateY(-3px); border-color: var(--ow-naranja); color: #fff; }
+
+/* ------------------------- Héroes (CSS Grid) ------------------------- */
+.ow-grid-heroes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1rem;
+}
+.ow-card-heroe {
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-borde);
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ow-texto);
+    transition: transform .2s, border-color .2s;
+}
+.ow-card-heroe img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #0B131B; }
+.ow-card-heroe-info { padding: .6rem; }
+.ow-card-heroe-info h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+.ow-card-heroe-info small { display: block; color: var(--ow-tenue); }
+.ow-card-heroe:hover { transform: translateY(-4px); border-color: var(--ow-naranja); color: #fff; }
+
+.ow-heroe-cabecera { display: flex; gap: 1.5rem; align-items: flex-start; }
+.ow-heroe-retrato { width: 220px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; border: 2px solid var(--ow-naranja); }
+
+.ow-stat {
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-borde);
+    border-radius: 8px;
+    padding: .8rem;
+    text-align: center;
+}
+.ow-stat span { display: block; color: var(--ow-tenue); font-size: .8rem; text-transform: uppercase; }
+.ow-stat strong { font-size: 1.4rem; font-family: "Rajdhani", sans-serif; }
+
+.ow-mini { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+
+/* ------------------------- Composiciones ------------------------- */
+#catalogo .card-img-top { aspect-ratio: 16 / 9; object-fit: cover; }
+.ow-card-arquetipo { background-color: var(--ow-panel); color: var(--ow-texto); border-color: var(--ow-borde); }
+
+.ow-comp-heroes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ow-comp-heroes a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 70px;
+    font-size: .75rem;
+    text-align: center;
+    color: var(--ow-texto);
+    text-decoration: none;
+}
+.ow-comp-heroes img { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; border: 2px solid var(--ow-naranja); }
+
+/* ------------------------- Mapas ------------------------- */
+.ow-grid-mapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+.ow-card-mapa {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid var(--ow-borde);
+}
+.ow-card-mapa img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.ow-card-mapa div {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: .5rem .7rem;
+    background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent);
+}
+.ow-card-mapa h3 { font-size: 1.1rem; margin: 0; }
+.ow-card-mapa:hover { border-color: var(--ow-naranja); color: #fff; }
+
+/* diseno de perfil */
+#perfil {
+    display: flex;
+    flex-direction: row;
+    gap: 1.5rem;
+}
+#perfil aside {
+    flex: 0 0 240px;
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-borde);
+    border-radius: 10px;
+    padding: 1rem;
+}
+#perfil aside ul {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+#perfil aside li a, #perfil aside li.activo {
+    display: block;
+    padding: .4rem .6rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--ow-texto);
+}
+#perfil aside li.activo, #perfil aside li a:hover { background-color: var(--ow-naranja); color: var(--ow-noche); }
+#perfil section {
+    flex: 1;
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-borde);
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+
+/* ------------------------- Editor de estadísticas ------------------------- */
+.progress { background-color: #0B131B; height: 12px; }
+.ow-progreso { background-color: var(--ow-naranja); }
+.ow-input-stat { max-width: 110px; }
+.ow-barra-guardar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    background-color: var(--ow-panel);
+    border: 1px solid var(--ow-naranja);
+    border-radius: 10px;
+}
+
+/* ------------------------- Pie y errores ------------------------- */
+.ow-footer {
+    background-color: #0B131B;
+    border-top: 3px solid var(--ow-naranja);
+    padding: 1rem 0;
+    color: var(--ow-tenue);
+    font-size: .9rem;
+}
+.ow-error-codigo { font-family: "Rajdhani", sans-serif; font-size: 5rem; color: var(--ow-naranja); margin: 0; }
+
+/* ------------------------- Responsivo ------------------------- */
+@media only screen and (max-width: 768px) {
+    .ow-heroe-cabecera { flex-direction: column; align-items: center; text-align: center; }
+    .ow-heroe-retrato { width: 160px; }
+    #perfil { flex-direction: column; }
+    #perfil aside { flex-basis: auto; }
+    .ow-hero-banner { padding: 2rem 1.2rem; }
+    .ow-hero-banner h1 { font-size: 1.9rem; }
+}
+
+@media only screen and (max-width: 600px) {
+    .ow-grid-heroes { grid-template-columns: repeat(2, 1fr); }
+    .ow-cabecera h1 { font-size: 1.7rem; }
+    .ow-buscador { max-width: 100%; }
+}
+
+/* Opciones elegidas en listas de selección múltiple (héroes de una composición) */
+select[multiple] option:checked {
+    background: var(--ow-naranja) linear-gradient(0deg, var(--ow-naranja), var(--ow-naranja));
+    color: var(--ow-noche);
 }

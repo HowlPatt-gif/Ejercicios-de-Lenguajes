@@ -1,0 +1,63 @@
+{% extends 'plantilla.html' %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block main %}
+<section class="ow-hero-banner">
+    <div>
+        <p class="ow-kicker">Temporada {{ temporada_actual }} · A Grim Doctrine</p>
+        <h1>El mundo esta a la espera de más Héroes! Veamos las composiciones, conoce a tu nuevo héroe main y vamos juntos hasta TOP 500!.</h1>
+        <p class="lead">Guía para jugadores nuevos y veteranos: estadísticas de los 54 héroes, composiciones,
+           posicionamiento por mapa, uso de definitivas y macro game.</p>
+        {% if not session.get('idUser') %}
+            <a class="btn btn-ow btn-lg" href="{{ url_for('auth.registro') }}">Crear cuenta</a>
+            <a class="btn btn-outline-light btn-lg" href="{{ url_for('auth.login') }}">Ya tengo cuenta</a>
+        {% else %}
+            <a class="btn btn-ow btn-lg" href="{{ url_for('publico.heroes') }}">Explorar héroes</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="row g-3 my-4">
+    {% for texto, endpoint, icono in categorias_menu %}
+        <div class="col-6 col-lg-3">
+            <a class="ow-tarjeta-menu" href="{{ url_for(endpoint) }}">
+                <i class="fa-solid {{ icono }}"></i>
+                <span>{{ texto }}</span>
+            </a>
+        </div>
+    {% endfor %}
+</section>
+
+{% if session.get('idUser') %}
+    {% if parche %}
+    <section class="ow-panel mb-4">
+        <h2><i class="fa-solid fa-scale-balanced"></i> Último parche</h2>
+        <p class="text-secondary mb-1">{{ parche.titulo }} · {{ parche.fecha.strftime('%d/%m/%Y') }}</p>
+        <p>{{ parche.resumen_meta }}</p>
+        <a href="{{ url_for('publico.novedades') }}#parches">Ver todos los cambios →</a>
+    </section>
+    {% endif %}
+
+    {% if destacados %}
+    <section>
+        <h2 class="ow-titulo-seccion">Destacado de la temporada</h2>
+        <div class="row g-3">
+            {% for n in destacados %}
+                <article class="col-md-4">
+                    <div class="ow-panel h-100">
+                        <span class="badge text-bg-warning">{{ n.categoria }}</span>
+                        <h3 class="h5 mt-2">{{ n.titulo }}</h3>
+                        <p>{{ n.contenido | truncate(160) }}</p>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+{% else %}
+    <section class="ow-panel text-center">
+        <p class="mb-0"><i class="fa-solid fa-lock"></i> El contenido es exclusivo para usuarios registrados. Regístrate para comenzar a ser Top Tier.</p>
+    </section>
+{% endif %}
+{% endblock %}

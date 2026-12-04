@@ -1,0 +1,71 @@
+{% extends 'plantilla.html' %}
+{#
+  Tabla genérica del panel de administración.
+  Recibe: titulo, filas, columnas [(encabezado, clave)], y opcionalmente
+  url_nuevo, editar / borrar (endpoints que reciben id), extras [(texto, endpoint, icono)], volver.
+#}
+
+{% block titulo %}Admin · {{ titulo }}{% endblock %}
+{% block cabecera %}{{ titulo }}{% endblock %}
+
+{% block main %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-light btn-sm" href="{{ volver or url_for('admin.panel') }}"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+    {% if url_nuevo %}
+        <a class="btn btn-ow btn-sm" href="{{ url_nuevo }}"><i class="fa-solid fa-plus"></i> Nuevo registro</a>
+    {% endif %}
+    <input type="search" class="form-control form-control-sm ow-buscador" placeholder="Filtrar tabla..." data-tabla="tablaAdmin">
+</div>
+
+<div class="table-responsive ow-panel p-0">
+    <table class="table table-hover ow-tabla mb-0" id="tablaAdmin">
+        <thead>
+            <tr>
+                {% for encabezado, clave in columnas %}<th>{{ encabezado }}</th>{% endfor %}
+                <th class="text-end">Opciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %}
+                <tr>
+                    {% for encabezado, clave in columnas %}
+                        <td>{{ fila[clave] if fila[clave] is not none else '—' }}</td>
+                    {% endfor %}
+                    <td class="text-end text-nowrap">
+                        {% for texto, endpoint, icono in extras or [] %}
+                            <a class="btn btn-sm btn-info" href="{{ url_for(endpoint, id=fila.id) }}" title="{{ texto }}"><i class="fa-solid {{ icono }}"></i> <span class="d-none d-xl-inline">{{ texto }}</span></a>
+                        {% endfor %}
+                        {% if editar %}
+                            <a class="btn btn-sm btn-warning" href="{{ url_for(editar, id=fila.id) }}" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                        {% endif %}
+                        {% if borrar %}
+                            <form class="d-inline" method="post" action="{{ url_for(borrar, id=fila.id) }}"
+                                  data-confirmar="¿Seguro que deseas eliminar este registro? Esta acción no se puede deshacer.">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-danger" type="submit" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ columnas | length + 1 }}">No hay información.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Ventana modal de Bootstrap para confirmar eliminaciones -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content ow-modal">
+            <div class="modal-header"><h2 class="modal-title h5">Confirmar</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body" id="modalTexto"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="modalAceptar">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

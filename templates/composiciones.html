@@ -1,0 +1,58 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+
+{% block titulo %}Composiciones{% endblock %}
+{% block cabecera %}Composiciones meta{% endblock %}
+{% block subcabecera %}<p class="mb-0">Brawl le gana a Dive · Dive le gana a Poke · Poke le gana a Brawl</p>{% endblock %}
+
+{% block main %}
+<section id="catalogo" class="row g-3 mb-5">
+    {% for a in arquetipos %}
+        <article class="col-md-4">
+            <div class="card ow-card-arquetipo h-100">
+                {{ m.imagen('composiciones', a.imagen, a.nombre, 'card-img-top') }}
+                <div class="card-body">
+                    <h2 class="h4">{{ a.nombre }}</h2>
+                    {% if a.gana_a %}<p class="badge text-bg-success">Le gana a {{ a.gana_a }}</p>{% endif %}
+                    <p>{{ a.descripcion }}</p>
+                    <p class="small mb-1"><i class="fa-solid fa-plus text-success"></i> {{ a.fortalezas }}</p>
+                    <p class="small mb-0"><i class="fa-solid fa-minus text-danger"></i> {{ a.debilidades }}</p>
+                </div>
+                {% if es_admin %}
+                    <div class="card-footer"><a class="btn btn-sm btn-warning" href="{{ url_for('admin.arquetipo_editar', id=a.id_arquetipo) }}">Editar</a></div>
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+
+<h2 class="ow-titulo-seccion">Variantes de la temporada</h2>
+{% if es_admin %}
+    <p><a class="btn btn-sm btn-warning" href="{{ url_for('admin.composicion_nueva') }}"><i class="fa-solid fa-plus"></i> Nueva variante</a></p>
+{% endif %}
+<div class="row g-3">
+    {% for v in variantes %}
+        <article class="col-lg-6" id="comp-{{ v.id_composicion }}">
+            <div class="ow-panel h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h3 class="h5">{{ v.nombre }}</h3>
+                    <span class="badge text-bg-dark">{{ v.arquetipo }}</span>
+                </div>
+                <div class="ow-comp-heroes my-2">
+                    {% for h in por_comp.get(v.id_composicion, []) %}
+                        <a href="{{ url_for('publico.heroe_detalle', slug=h.slug) }}" title="{{ h.nombre }} ({{ h.clase }})">
+                            {{ m.imagen('heroes', h.imagen, h.nombre) }}
+                            <span>{{ h.nombre }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+                <p>{{ v.descripcion }}</p>
+                {% if v.como_jugar %}<p class="small ow-consejo mb-0"><i class="fa-solid fa-chess"></i> {{ v.como_jugar }}</p>{% endif %}
+                {% if es_admin %}
+                    <a class="btn btn-sm btn-warning mt-2" href="{{ url_for('admin.composicion_editar', id=v.id_composicion) }}">Editar</a>
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+
+{% block titulo %}Novedades{% endblock %}
+{% block cabecera %}Novedades de la temporada {{ temporada_actual }}{% endblock %}
+{% block subcabecera %}<p class="mb-0">A Grim Doctrine · Nuevo héroe, reworks, parches de balance y cambios al meta.</p>{% endblock %}
+
+{% block main %}
+{% if es_admin %}
+    <p>
+        <a class="btn btn-sm btn-warning" href="{{ url_for('admin.novedad_nueva') }}"><i class="fa-solid fa-plus"></i> Nueva novedad</a>
+        <a class="btn btn-sm btn-warning" href="{{ url_for('admin.parches') }}"><i class="fa-solid fa-scale-balanced"></i> Administrar parches</a>
+    </p>
+{% endif %}
+
+<section class="row g-3 mb-5">
+    {% for n in novedades %}
+        <article class="col-md-6">
+            <div class="ow-panel h-100 {{ 'ow-destacado' if n.destacado }}">
+                {% if n.imagen %}{{ m.imagen('novedades', n.imagen, n.titulo, 'img-fluid rounded mb-2') }}{% endif %}
+                <span class="badge text-bg-warning">{{ n.categoria }}</span>
+                <span class="text-secondary small ms-2">{{ n.fecha.strftime('%d/%m/%Y') }}</span>
+                <h2 class="h5 mt-2">{{ n.titulo }}</h2>
+                <p class="mb-2">{{ n.contenido | nl2br }}</p>
+                {% if n.heroe %}<a href="{{ url_for('publico.heroe_detalle', slug=n.slug) }}">Ver a {{ n.heroe }} →</a>{% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+
+<section id="parches">
+    <h2 class="ow-titulo-seccion">Parches de balance</h2>
+    {% for p in parches %}
+        <div class="ow-panel mb-4">
+            <h3 class="h5">{{ p.titulo }}</h3>
+            <p class="text-secondary small">{{ p.tipo }} · {{ p.fecha.strftime('%d/%m/%Y') }}</p>
+            {% if p.resumen_meta %}<p><strong>Cómo cambió el meta:</strong> {{ p.resumen_meta }}</p>{% endif %}
+            <div class="table-responsive">
+                <table class="table table-sm ow-tabla">
+                    <thead><tr><th>Héroe</th><th>Habilidad</th><th>Cambio</th><th>Tipo</th></tr></thead>
+                    <tbody>
+                    {% for c in por_parche.get(p.id_parche, []) %}
+                        <tr>
+                            <td>{% if c.slug %}<a href="{{ url_for('publico.heroe_detalle', slug=c.slug) }}">{{ c.heroe }}</a>{% else %}General{% endif %}</td>
+                            <td>{{ c.habilidad or '—' }}</td>
+                            <td>{{ c.detalle }}</td>
+                            <td>{{ m.badge_cambio(c.tipo) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

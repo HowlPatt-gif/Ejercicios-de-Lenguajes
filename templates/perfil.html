@@ -1,0 +1,45 @@
+{% extends 'plantilla.html' %}
+
+{% block titulo %}Perfil{% endblock %}
+{% block cabecera %}Perfil de {{ usuario.battletag }}{% endblock %}
+
+{% block main %}
+<div id="perfil">
+    <aside>
+        <ul>
+            <li class="activo"><i class="fa-solid fa-user"></i> Perfil</li>
+            <li><a href="{{ url_for('publico.heroes') }}"><i class="fa-solid fa-user-ninja"></i> Héroes</a></li>
+            <li><a href="{{ url_for('publico.composiciones') }}"><i class="fa-solid fa-people-group"></i> Composiciones</a></li>
+            <li><a href="{{ url_for('publico.mapas') }}"><i class="fa-solid fa-map-location-dot"></i> Posicionamiento</a></li>
+            <li><a href="{{ url_for('publico.novedades') }}"><i class="fa-solid fa-bolt"></i> Novedades</a></li>
+            {% if es_admin %}
+                <li><a href="{{ url_for('admin.panel') }}"><i class="fa-solid fa-screwdriver-wrench"></i> Panel de admin</a></li>
+            {% endif %}
+        </ul>
+    </aside>
+    <section>
+        <header>
+            <h2 class="h4">Información de la cuenta</h2>
+        </header>
+        <article>
+            <table class="table ow-tabla">
+                <tbody>
+                    <tr><th>Battletag</th><td>{{ usuario.battletag }}</td></tr>
+                    <tr><th>Nombre</th><td>{{ usuario.nombre }} {{ usuario.apellidos }}</td></tr>
+                    <tr><th>Correo</th><td>{{ usuario.correo }}</td></tr>
+                    <tr><th>Rol</th>
+                        <td>
+                            {% if usuario.rol == 'admin' %}
+                                <span class="badge text-bg-warning">Administrador</span> Puedes crear, editar y eliminar contenido.
+                            {% else %}
+                                <span class="badge text-bg-info">Usuario</span> Acceso de solo consulta.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr><th>Miembro desde</th><td>{{ usuario.fecha_registro.strftime('%d/%m/%Y') }}</td></tr>
+                </tbody>
+            </table>
+        </article>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'plantilla.html' %}
+{% import '_macros.html' as m %}
+
+{% block titulo %}Posicionamiento{% endblock %}
+{% block cabecera %}Posicionamiento y macro game{% endblock %}
+{% block subcabecera %}<p class="mb-0">Por qué algunos héroes rinden más en ciertos mapas y dónde pararse.</p>{% endblock %}
+
+{% block main %}
+<section class="mb-5">
+    <h2 class="ow-titulo-seccion">Guías de macro game</h2>
+    <div class="accordion" id="guias">
+        {% for g in guias %}
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button {{ 'collapsed' if not loop.first }}" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#guia{{ g.id_guia }}">
+                        {{ g.titulo }}
+                        <span class="badge text-bg-secondary ms-2">{{ g.categoria }}</span>
+                        <span class="badge text-bg-info ms-1">{{ g.nivel }}</span>
+                    </button>
+                </h3>
+                <div id="guia{{ g.id_guia }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#guias">
+                    <div class="accordion-body">{{ g.contenido | nl2br }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% if es_admin %}<p class="mt-2"><a class="btn btn-sm btn-warning" href="{{ url_for('admin.guias') }}">Administrar guías</a></p>{% endif %}
+</section>
+
+<section>
+    <h2 class="ow-titulo-seccion">Mapas</h2>
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a class="btn btn-sm {{ 'btn-ow' if not modo else 'btn-outline-light' }}" href="{{ url_for('publico.mapas') }}">Todos</a>
+        {% for mo in ['Control', 'Escolta', 'Híbrido', 'Empuje', 'Flashpoint'] %}
+            <a class="btn btn-sm {{ 'btn-ow' if modo == mo else 'btn-outline-light' }}" href="{{ url_for('publico.mapas', modo=mo) }}">{{ mo }}</a>
+        {% endfor %}
+    </div>
+    <div class="ow-grid-mapas">
+        {% for mp in mapas %}
+            <a class="ow-card-mapa" href="{{ url_for('publico.mapa_detalle', id_mapa=mp.id_mapa) }}">
+                {{ m.imagen('mapas', mp.imagen, mp.nombre) }}
+                <div>
+                    <h3>{{ mp.nombre }}</h3>
+                    <small>{{ mp.modo }}</small>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

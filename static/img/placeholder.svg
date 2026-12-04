@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+  <rect width="300" height="400" fill="#1B2838"/>
+  <rect x="10" y="10" width="280" height="380" fill="none" stroke="#2C3E55" stroke-width="2" stroke-dasharray="8 6" rx="10"/>
+  <circle cx="150" cy="170" r="52" fill="none" stroke="#F99E1A" stroke-width="10"/>
+  <path d="M150 128 L150 212 M118 150 L182 150" stroke="#F99E1A" stroke-width="10" stroke-linecap="round"/>
+  <text x="150" y="275" fill="#9FB0C3" font-family="sans-serif" font-size="20" text-anchor="middle">Imagen pendiente</text>
+</svg>
